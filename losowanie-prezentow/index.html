@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Losowanie prezentów</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ciepły, świąteczny i zabawny, ale porządnie wykonany
+   IDEA: papierowe zawieszki przy prezentach, z których losuje się imię
+   PICTURE: sześć zawieszek z imionami na czerwonym tle; przy losowaniu duża zawieszka kołysze się na złotym sznurku
+   COLOUR and TYPE: żurawinowa czerwień, sosnowa zieleń, złoty sznurek, papierowa biel; Fraunces + Nunito
+   LAYOUT: czerwone pasmo z tytułem i zawieszkami, pod nim ustawienia i linki w dwóch kolumnach */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdfbf8,#0c1913);--ink:light-dark(#22140f,#f3ede6);--mute:light-dark(#6b5a52,#a9b8ae);
+--line:light-dark(#e6ddd5,#26392e);--panel:light-dark(#ffffff,#122219);--chip:light-dark(#f4efe9,#1a2e23);
+--red:light-dark(#a3122a,#7d1022);--pine:light-dark(#14532d,#23774a);--gold:#e2b13c;
+--paper:#fffdf9;--paperInk:#2a1a17}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.snow{background-color:var(--red);background-image:radial-gradient(circle,rgba(255,255,255,.22) 0 1.6px,transparent 2.3px),radial-gradient(circle,rgba(255,255,255,.13) 0 2.6px,transparent 3.2px);background-size:64px 64px,112px 112px;background-position:0 0,30px 52px}
+.top{color:#fff}
+h1{font:600 clamp(34px,6vw,52px)/1.05 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+.lead{font-size:17px;max-width:60ch;margin:12px 0 26px;opacity:.95}
+.lead span{display:block;font-size:15px;opacity:.85;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+.card{appearance:none;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:left;font:inherit;border-radius:6px;filter:drop-shadow(0 6px 10px rgba(50,0,10,.28));transition:translate .15s}
+.card:hover{translate:0 -2px}
+.card:focus-visible,.btn:focus-visible,.x:focus-visible,.close:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.tg{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:88px;padding:12px 14px 12px 46px;background:var(--paper);color:var(--paperInk);clip-path:polygon(24px 0,100% 0,100% 100%,24px 100%,0 50%)}
+.tg::before{content:"";position:absolute;left:19px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--gold)}
+.tg b{font:600 22px/1.1 Fraunces,Georgia,serif}
+.tg small{font-size:14px;color:#6b5a52;display:flex;align-items:center;gap:6px}
+.card.done .tg{background:#f2ead9}
+.card.done small{color:#14532d;font-weight:800}
+.prog{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px;font-weight:700}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.3)}.dots i.on{background:var(--gold)}
+.cols{display:grid;gap:20px;max-width:1000px;margin:0 auto}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0 0 14px}
+h3{font-size:17px;margin:22px 0 2px}
+label{display:block;font-weight:700;margin-bottom:6px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+input,select{height:48px;font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:0 12px}
+input:focus,select:focus{outline:3px solid var(--gold);outline-offset:1px}
+#bud{width:140px}
+select{flex:1 1 120px}
+.btn{height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--pine);color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:var(--red)}
+.btn.go{background:var(--gold);color:#2a1a17}
+.btn.big{min-width:220px;height:56px;font-size:19px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.msg{min-height:1.4em;font-size:14px;font-weight:700;color:var(--red);margin:8px 0 0}
+:root[data-theme=dark] .msg{color:#ff8a98}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .msg{color:#ff8a98}}
+.chips{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:0 0 0 16px;font-weight:700}
+.chips li.empty{background:none;padding:0;font-weight:400;color:var(--mute);font-size:14px}
+.x{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:50%;cursor:pointer}
+.x:disabled{opacity:.35;cursor:not-allowed}
+.reset{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.ask{margin-top:12px}.ask p{margin:0 0 10px;font-weight:700}
+.ask .row{margin:0}
+.steps{margin:0 0 8px;padding-left:22px;color:var(--mute)}
+.steps li{margin:4px 0}
+.links{list-style:none;padding:0;margin:14px 0 0}
+.links li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.links .nm{font:600 19px Fraunces,Georgia,serif}
+.links .fb{grid-column:1/-1;width:100%;font-size:14px}
+.foot{text-align:center;color:var(--mute);font-size:14px;padding:8px 16px 40px}
+/* nakładka losowania */
+.ov{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column}
+.ov[hidden],#bad[hidden]{display:none}
+.ovTop{position:relative;color:#fff;text-align:center;padding:24px 56px 28px}
+.ovTop h2{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:4px 0 0}
+.kick{margin:0;font-size:14px;opacity:.85}
+.close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.stage{display:flex;justify-content:center;padding:40px 16px 0}
+.hang{position:relative;transform-origin:50% -40px;filter:drop-shadow(0 16px 18px rgba(40,0,8,.22))}
+.hang::before{content:"";position:absolute;left:calc(50% - 1px);top:-40px;width:2px;height:74px;background:var(--gold);z-index:2}
+.tag{position:relative;width:min(240px,66vw);aspect-ratio:24/29;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:64px 14px 30px;background:var(--paper);color:var(--paperInk);text-align:center;clip-path:polygon(50% 0,100% 17%,100% 100%,0 100%,0 17%)}
+.tag::before{content:"";position:absolute;top:30px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--gold)}
+.tag::after{content:"";position:absolute;left:18px;right:18px;bottom:16px;border-top:2px dashed rgba(226,177,60,.55)}
+#tLbl{font-size:14px;color:#7a675e;font-weight:700}
+#tName{font:600 clamp(34px,10vw,44px)/1.05 Fraunces,Georgia,serif;color:#a3122a;white-space:nowrap}
+#tBud{font-size:15px;font-weight:800;color:#14532d;min-height:1.4em}
+#ovTxt{text-align:center;max-width:36ch;margin:22px auto 0;padding:0 16px;color:var(--mute);font-size:17px}
+.acts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:16px 16px 44px}
+.spin{animation:sway .42s ease-in-out infinite alternate}
+.land{animation:land .9s ease-out}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes land{0%{transform:rotate(8deg)}35%{transform:rotate(-5deg)}65%{transform:rotate(2.5deg)}100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){.spin,.land{animation:none}.card{transition:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.guest #app{display:none}
+#bad{text-align:center;padding:80px 20px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="band top snow">
+    <div class="wrap">
+      <h1>Losowanie prezentów</h1>
+      <p class="lead">Kliknij swoje imię, potem Losuj — i dowiesz się, komu kupujesz prezent. Nikt nie trafi na siebie.<span>Losujecie każdy u siebie? Wyślij osobiste linki — niżej.</span></p>
+      <div id="grid" class="grid"></div>
+      <div class="prog"><span id="dots" class="dots" aria-hidden="true"></span><span id="prog"></span></div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="cols">
+      <div class="pane">
+        <h2>Ustawienia</h2>
+        <label for="bud">Budżet na prezent</label>
+        <div class="row" style="margin-top:0"><input id="bud" inputmode="numeric" autocomplete="off" placeholder="np. 100"><span>zł</span></div>
+        <p class="hint">Opcjonalnie. Każdy zobaczy go przy swoim wyniku.</p>
+
+        <h3>Kto nie może trafić na siebie nawzajem</h3>
+        <p class="hint" style="margin-top:0">Np. pary, które i tak robią sobie prezenty.</p>
+        <div class="row">
+          <select id="exA" aria-label="Pierwsza osoba"></select><span aria-hidden="true">↔</span>
+          <select id="exB" aria-label="Druga osoba"></select>
+          <button id="exAdd" class="btn">Dodaj</button>
+        </div>
+        <p id="exMsg" class="msg" role="status"></p>
+        <ul id="exList" class="chips"></ul>
+        <p id="exLock" class="hint" hidden>Ktoś już losował. Żeby zmienić wykluczenia, zacznij nowe losowanie.</p>
+
+        <div class="reset">
+          <button id="reset" class="btn ghost">Nowe losowanie</button>
+          <div id="ask" class="ask" hidden>
+            <p>Obecne wyniki znikną, a wysłane linki przestaną być aktualne. Na pewno?</p>
+            <div class="row"><button id="yes" class="btn danger">Tak, losuj od nowa</button><button id="no" class="btn ghost">Anuluj</button></div>
+          </div>
+          <p id="resetMsg" class="hint" role="status"></p>
+        </div>
+      </div>
+
+      <div class="pane">
+        <h2>Każdy losuje u siebie?</h2>
+        <p style="margin-top:0">Wyślij każdej osobie jej własny link. Po otwarciu zobaczy tylko swoje imię i przycisk Losuj.</p>
+        <ol class="steps">
+          <li>Opublikuj tę stronę w internecie, np. przez GitHub Pages.</li>
+          <li>Skopiuj link danej osoby i wyślij tylko jej.</li>
+          <li>Nie otwieraj cudzych linków — zdradzą wynik.</li>
+        </ol>
+        <ul id="links" class="links"></ul>
+        <p class="hint">Linki pasują do obecnego losowania i budżetu. Po zmianie którejś z tych rzeczy wyślij je ponownie.</p>
+      </div>
+    </div>
+  </section>
+  <p class="foot">Wesołych Świąt! Wyniki losowania na tym urządzeniu są zapamiętane w tej przeglądarce.</p>
+</div>
+
+<div id="bad"><h2>Ten link jest niepełny</h2><p>Poproś osobę, która przygotowała losowanie, o nowy link.</p></div>
+
+<div id="ov" class="ov" role="dialog" aria-modal="true" aria-labelledby="ovHi" hidden>
+  <div class="ovTop snow">
+    <button id="ovX" class="close" aria-label="Zamknij">×</button>
+    <p class="kick">Losowanie prezentów</p>
+    <h2 id="ovHi">Cześć!</h2>
+  </div>
+  <div class="stage">
+    <div id="hang" class="hang">
+      <div class="tag"><span id="tLbl">Twoja osoba</span><b id="tName">?</b><span id="tBud"></span></div>
+    </div>
+  </div>
+  <p id="ovTxt"></p>
+  <div class="acts">
+    <button id="go" class="btn go big">Losuj</button>
+    <button id="again" class="btn go big" hidden>Pokaż jeszcze raz</button>
+    <button id="hide" class="btn big" hidden>Zapamiętane — ukryj</button>
+  </div>
+  <p id="live" class="sr" aria-live="polite"></p>
+</div>
+
+<script>
+{
+const NAMES=["Ala","Bartek","Celina","Darek","Ewa","Filip"];
+const SLUG=NAMES.map(n=>n.toLowerCase());
+const BASE=location.href.split("#")[0];
+const KEY="losowanie-swieta-v1";
+const N=NAMES.length;
+const $=id=>document.getElementById(id);
+const rnd=n=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]%n}catch(e){return Math.floor(Math.random()*n)}};
+const blocked=(ex,i,r)=>ex.some(([a,b])=>(a===i&&b===r)||(a===r&&b===i));
+const valid=(p,ex)=>Array.isArray(p)&&p.length===N&&new Set(p).size===N&&p.every((r,i)=>Number.isInteger(r)&&r>=0&&r<N&&r!==i&&!blocked(ex,i,r));
+
+function solve(ex){
+  for(let t=0;t<20000;t++){
+    const p=[...Array(N).keys()];
+    for(let k=N-1;k>0;k--){const j=rnd(k+1);[p[k],p[j]]=[p[j],p[k]]}
+    if(valid(p,ex))return p;
+  }
+  return null;
+}
+// zakodowany wynik w linku: nie da się go odczytać na oko
+const enc=(i,r)=>{const s=rnd(46656);return(s*6+((r+s+2*i)%6)).toString(36).padStart(4,"0")};
+const dec=(i,t)=>{const v=parseInt(t,36);if(!Number.isFinite(v))return -1;const s=Math.floor(v/6),r=(((v%6)-s-2*i)%6+6)%6;return r===i?-1:r};
+
+function fresh(ex,budget){const p=solve(ex);return p&&{names:NAMES.join(","),perm:p,tok:p.map((r,i)=>enc(i,r)),drawn:Array(N).fill(false),excl:ex,budget:budget||""}}
+function load(){
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY));
+    if(o&&o.names===NAMES.join(",")&&Array.isArray(o.excl)&&valid(o.perm,o.excl)&&Array.isArray(o.tok)&&o.tok.length===N&&Array.isArray(o.drawn))return o;
+  }catch(e){}
+  return fresh([],"");
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+let st=load();
+
+const base=BASE;
+const link=i=>base+"#"+SLUG[i]+"-"+st.tok[i]+(st.budget?"-b"+st.budget:"");
+const check='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function renderGrid(){
+  $("grid").innerHTML=NAMES.map((n,i)=>`<button class="card${st.drawn[i]?" done":""}" data-i="${i}" id="c${i}"><span class="tg"><b>${n}</b><small>${st.drawn[i]?check+"Wylosowane":"Kliknij i losuj"}</small></span></button>`).join("");
+  const k=st.drawn.filter(Boolean).length;
+  $("prog").textContent=k===N?"Wszyscy już wylosowali. Wesołych Świąt!":`Wylosowało ${k} z ${N} osób`;
+  $("dots").innerHTML=st.drawn.map(d=>`<i class="${d?"on":""}"></i>`).join("");
+}
+function renderSet(){
+  const locked=st.drawn.some(Boolean);
+  $("exList").innerHTML=st.excl.length
+    ?st.excl.map(([a,b],k)=>`<li><span>${NAMES[a]} ↔ ${NAMES[b]}</span><button class="x" data-k="${k}" aria-label="Usuń: ${NAMES[a]} i ${NAMES[b]}"${locked?" disabled":""}>×</button></li>`).join("")
+    :'<li class="empty">Brak wykluczeń — każdy może trafić na każdego oprócz siebie.</li>';
+  $("exA").disabled=$("exB").disabled=$("exAdd").disabled=locked;
+  $("exLock").hidden=!locked;
+  if(document.activeElement!==$("bud"))$("bud").value=st.budget;
+  $("links").innerHTML=NAMES.map((n,i)=>`<li><span class="nm">${n}</span><button class="btn ghost" data-l="${i}">Kopiuj link</button><input id="f${i}" class="fb" readonly hidden aria-label="Link dla: ${n}"></li>`).join("");
+}
+const opts=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+$("exA").innerHTML=opts;$("exB").innerHTML=opts;$("exB").value="1";
+
+/* ---- losowanie ---- */
+let cur=null,busy=false;
+function setTag(l,n,b){$("tLbl").textContent=l;$("tName").textContent=n;$("tBud").textContent=b}
+function openDraw(){
+  busy=false;
+  const {i,mode}=cur,already=mode==="local"&&st.drawn[i];
+  $("ovHi").textContent=`Cześć, ${NAMES[i]}!`;
+  setTag("Twoja osoba","?","");
+  $("hang").classList.remove("spin","land");
+  $("ovTxt").textContent=already
+    ?"Masz już wylosowaną osobę. Chcesz ją zobaczyć jeszcze raz? Sprawdź, czy nikt nie patrzy."
+    :"Upewnij się, że nikt nie zagląda Ci przez ramię, i kliknij Losuj.";
+  $("go").hidden=already;$("again").hidden=!already;$("hide").hidden=true;
+  $("ovX").hidden=mode==="guest";
+  $("live").textContent="";
+  $("ov").hidden=false;document.body.classList.add("lock");
+  $(already?"again":"go").focus();
+}
+function draw(){
+  if(busy||!cur)return;busy=true;
+  $("go").hidden=$("again").hidden=true;
+  const pool=NAMES.filter((_,k)=>k!==cur.i);
+  const h=$("hang");
+  $("tLbl").textContent="Losuję…";
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return reveal();
+  h.classList.remove("land");h.classList.add("spin");
+  let step=0,last="";
+  const steps=22;
+  const tick=()=>{
+    if(step>=steps){h.classList.remove("spin");void h.offsetWidth;h.classList.add("land");return reveal()}
+    let n;do{n=pool[rnd(pool.length)]}while(n===last);
+    last=n;$("tName").textContent=n;step++;
+    setTimeout(tick,45+step*step*0.45);
+  };
+  tick();
+}
+function reveal(){
+  const {i,r,bud,mode}=cur;
+  setTag("Kupujesz prezent dla",NAMES[r],bud?`Budżet: do ${bud} zł`:"");
+  $("live").textContent=`Kupujesz prezent dla: ${NAMES[r]}`;
+  if(mode==="local"){
+    $("ovTxt").textContent="Zapamiętaj, ukryj wynik i podaj telefon dalej.";
+    st.drawn[i]=true;save();renderGrid();renderSet();
+    $("hide").hidden=false;$("hide").focus();
+  }else{
+    $("ovTxt").textContent="Zapamiętaj i nikomu nie zdradzaj. Wesołych Świąt!";
+  }
+  busy=false;
+}
+function closeDraw(){
+  if(busy||!cur||cur.mode!=="local")return;
+  $("ov").hidden=true;document.body.classList.remove("lock");
+  const c=$("c"+cur.i);cur=null;if(c)c.focus();
+}
+$("go").addEventListener("click",draw);
+$("again").addEventListener("click",draw);
+$("hide").addEventListener("click",closeDraw);
+$("ovX").addEventListener("click",closeDraw);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeDraw()});
+$("grid").addEventListener("click",e=>{
+  const c=e.target.closest(".card");if(!c)return;
+  const i=+c.dataset.i;cur={i,r:st.perm[i],bud:st.budget,mode:"local"};openDraw();
+});
+
+/* ---- ustawienia ---- */
+const flash=(id,t)=>{$(id).textContent=t;clearTimeout(flash[id]);flash[id]=setTimeout(()=>$(id).textContent="",5000)};
+$("bud").addEventListener("input",e=>{
+  const v=e.target.value.replace(/\D/g,"").slice(0,5).replace(/^0+/,"");
+  if(e.target.value!==v)e.target.value=v;
+  st.budget=v;save();
+});
+$("exAdd").addEventListener("click",()=>{
+  const a=+$("exA").value,b=+$("exB").value;
+  if(a===b)return flash("exMsg","Wybierz dwie różne osoby.");
+  if(blocked(st.excl,a,b))return flash("exMsg","To wykluczenie już jest na liście.");
+  const n=fresh([...st.excl,[a,b]],st.budget);
+  if(!n)return flash("exMsg","Z takimi wykluczeniami nie da się nikogo dobrać.");
+  st=n;save();renderGrid();renderSet();$("exMsg").textContent="";
+});
+$("exList").addEventListener("click",e=>{
+  const x=e.target.closest(".x");if(!x||x.disabled)return;
+  const k=+x.dataset.k;
+  st=fresh(st.excl.filter((_,j)=>j!==k),st.budget);save();renderGrid();renderSet();
+});
+$("reset").addEventListener("click",()=>{$("ask").hidden=false;$("reset").hidden=true;$("no").focus()});
+$("no").addEventListener("click",()=>{$("ask").hidden=true;$("reset").hidden=false;$("reset").focus()});
+$("yes").addEventListener("click",()=>{
+  st=fresh(st.excl,st.budget);save();renderGrid();renderSet();
+  $("ask").hidden=true;$("reset").hidden=false;$("reset").focus();
+  flash("resetMsg","Nowe losowanie gotowe. Linki wysłane wcześniej są nieaktualne — wyślij nowe.");
+});
+$("links").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-l]");if(!b)return;
+  const i=+b.dataset.l,url=link(i);
+  try{
+    await navigator.clipboard.writeText(url);
+    b.textContent="Skopiowano";setTimeout(()=>{b.textContent="Kopiuj link"},1800);
+  }catch(err){
+    const f=$("f"+i);f.hidden=false;f.value=url;f.focus();f.select();b.textContent="Skopiuj ręcznie";
+  }
+});
+
+/* ---- osobisty link: #imie-kod ---- */
+function route(){
+  const m=/^#([a-z]+)-([0-9a-z]{1,5})(?:-b(\d{1,5}))?$/.exec(location.hash);
+  if(m){
+    document.body.classList.add("guest");
+    const i=SLUG.indexOf(m[1]),r=i<0?-1:dec(i,m[2]);
+    if(r<0){$("ov").hidden=true;$("bad").hidden=false;return}
+    $("bad").hidden=true;
+    cur={i,r,bud:m[3]||"",mode:"guest"};openDraw();return;
+  }
+  document.body.classList.remove("guest");$("bad").hidden=true;
+  if(cur&&cur.mode==="guest"){cur=null;$("ov").hidden=true;document.body.classList.remove("lock")}
+}
+$("bad").hidden=true;
+renderGrid();renderSet();route();
+window.addEventListener("hashchange",route);
+}
+</script>
+</body>
+</html>

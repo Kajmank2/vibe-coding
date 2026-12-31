@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Godzina angielskiego</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16140d);--ink:light-dark(#15130c,#f6f1df);--dim:light-dark(#5d594b,#b9b29a);--line:light-dark(#d9d4c2,#3d392b);--card:light-dark(#f6f3e8,#242117);--y:#ffd21f;--red:light-dark(#c1121f,#ff8078);--ok:light-dark(#0a6b45,#6fdca8);--okbg:light-dark(#dcf3e7,#12382a);--nobg:light-dark(#fde4e2,#46201d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body,#app{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,p{margin:0}
+.w{max-width:640px;margin:auto;padding-inline:18px}
+.top{background:var(--y);color:#15130c;padding-block:26px 0}
+h1{font-size:clamp(34px,10vw,50px);line-height:1.03;letter-spacing:-.025em;font-weight:800;max-width:9em}
+.top p{margin-top:10px;max-width:32em}
+.track{position:relative;height:52px;margin-top:14px}
+.track i{position:absolute;left:0;right:0;bottom:8px;height:4px;background:#15130c}
+.track svg{position:absolute;bottom:12px;width:92px;height:32px;transition:left .5s}
+.row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:13px 0;border-bottom:1px solid var(--line);min-height:64px}
+.row b{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.row strong{display:block;line-height:1.25}.row small,.dim{color:var(--dim);font-size:14px}
+.row em{font-style:normal;font-size:14px;font-weight:700;white-space:nowrap}
+.row.now em{background:#c1121f;color:#fff;padding:5px 10px;border-radius:4px}
+.row.done em{color:var(--ok)}
+.btn{display:block;width:100%;min-height:54px;padding:13px 18px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;font-size:18px}
+.btn:disabled{opacity:.35}.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.stack{display:grid;gap:12px;padding-block:22px 40px}
+#les{min-height:100dvh;display:flex;flex-direction:column}
+.bar{background:var(--y);color:#15130c;position:sticky;top:0;z-index:2}
+.bar .w{display:flex;align-items:center;gap:12px;height:54px;width:100%}
+.bar button{min-width:44px;height:44px;font-weight:700}
+.bar span{font-size:14px;font-weight:700;white-space:nowrap}
+.pg{flex:1;height:8px;background:#0003;border-radius:4px;overflow:hidden}.pg i{display:block;height:100%;background:#15130c}
+main{flex:1;width:100%;padding-block:22px 26px}
+h2{font-size:27px;line-height:1.12;letter-spacing:-.015em;font-weight:800;margin-bottom:14px}
+.ask{color:var(--dim);font-size:15px;margin-bottom:10px}
+.q{font-size:23px;line-height:1.35;font-weight:700;margin-bottom:20px}
+.gap{display:inline-block;min-width:3em;border-bottom:3px solid currentColor;line-height:1.1;text-align:center}
+.opts{display:grid;gap:10px}
+.o{min-height:54px;padding:12px 16px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-size:18px;width:100%}
+.o.sel{box-shadow:inset 0 0 0 3px var(--ink)}
+.o.ok{background:var(--okbg);box-shadow:inset 0 0 0 3px var(--ok)}
+.o.no{background:var(--nobg);box-shadow:inset 0 0 0 3px var(--red)}
+.o.off{opacity:.45}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pairs .o{font-size:16px;line-height:1.25;padding:10px 12px;min-height:58px}
+.slot{min-height:116px;border-block:2px solid var(--line);padding:10px 0;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.toks{display:flex;flex-wrap:wrap;gap:8px}
+.t{min-height:46px;padding:9px 14px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-size:18px}
+.t.used{visibility:hidden}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:14px 18px}
+.foot.ok{background:var(--okbg)}.foot.no{background:var(--nobg)}
+.fb{margin-bottom:12px;font-size:16px;line-height:1.42}.fb b{display:block;font-size:18px}.foot.ok .fb b{color:var(--ok)}.foot.no .fb b{color:var(--red)}
+.fb i{display:block;font-style:normal;color:var(--dim);margin-top:3px}
+.rule{padding:14px 0;border-top:1px solid var(--line)}
+.rule b{display:block;font-size:18px}.rule q{display:block;quotes:none;margin-top:5px;font-weight:700}
+.rule small{color:var(--dim);font-size:15px;display:block}
+.txt{font-size:18px;line-height:1.6;background:var(--card);padding:16px;border-radius:8px;margin-bottom:20px}
+.big{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.04em;margin:6px 0 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+{
+// c: zdanie, tłumaczenie, poprawna, 2 błędne, wyjaśnienie | o: tłumaczenie, zdanie, wyjaśnienie, inne poprawne szyki
+const c=(q,pl,a,x,y,why,ctx)=>({k:'c',q,pl,a,o:[a,x,y],why,ctx}),
+o=(pl,s,why,alt=[])=>({k:'o',pl,s,why,alt}),
+m=p=>({k:'m',p}),
+l=(h,r)=>({k:'l',h,r}),
+r=(t)=>({k:'r',t});
+const PV1=[['set off','wyruszyć w drogę','We set off at six.','Wyruszyliśmy o szóstej.'],['get on','wsiąść (pociąg, autobus)','Get on the train!','Wsiadaj do pociągu!'],['get off','wysiąść (pociąg, autobus)','I get off here.','Ja tu wysiadam.'],['pick up','odebrać kogoś','Can you pick me up?','Możesz mnie odebrać?'],['drop off','podwieźć i wysadzić','He dropped us off at home.','Wysadził nas pod domem.']],
+PV2=[['check in','zameldować się','We checked in at the hotel.','Zameldowaliśmy się w hotelu.'],['break down','zepsuć się (auto, maszyna)','The bus broke down.','Autobus się zepsuł.'],['slow down','zwolnić','Slow down, please!','Zwolnij, proszę!'],['run out of','zużyć coś do końca','We ran out of water.','Skończyła nam się woda.'],['look forward to','nie móc się doczekać','I look forward to the trip.','Nie mogę się doczekać wyjazdu.']],
+PV3=[['find out','dowiedzieć się','I found out the truth.','Dowiedziałem się prawdy.'],['give up','poddać się, rzucić nałóg','Don’t give up!','Nie poddawaj się!'],['turn off','wyłączyć','Turn off the light.','Wyłącz światło.'],['look for','szukać','I’m looking for my phone.','Szukam telefonu.'],['look after','opiekować się','She looks after her grandma.','Opiekuje się babcią.']],
+PV4=[['put off','odłożyć na później','They put off the meeting.','Przełożyli spotkanie.'],['fill in','wypełnić (formularz)','Fill in this form.','Wypełnij ten formularz.'],['come up with','wymyślić','He came up with a plan.','Wymyślił plan.'],['carry on','kontynuować','Carry on, please.','Proszę kontynuować.'],['get along with','dogadywać się z kimś','I get along with my boss.','Dogaduję się z szefem.']];
+const pv=(h,p)=>l(h,p.map(x=>[x[0]+' = '+x[1],x[2],x[3]])),mp=p=>m(p.map(x=>[x[0],x[1]]));
+const T1='Last Friday Marta set off for Gdańsk to visit her old friend Olga. They have known each other since primary school, but Olga moved to the coast two years ago. Marta got up at five, because her train left at 6:20. It was snowing when she left the house, and the streets were empty and quiet.',
+T2='Marta got on the train and found her seat by the window. A man opposite her was reading a newspaper. Suddenly the train slowed down and stopped in the middle of a forest. “Ladies and gentlemen, the engine has broken down,” said a voice. Marta looked at her phone. The battery was almost dead.',
+T3='The man put down his newspaper. “We’ve run out of luck,” he smiled, “but not out of tea.” He took a flask out of his bag and gave her a cup. His name was Adam. He was a vet and he was going to Gdańsk to look after his sister’s three dogs. They talked for two hours. When the train finally started again, Marta didn’t even notice.',
+T4='Olga was waiting on the platform when the train arrived. “You’re late!” she laughed. “What happened?” “I’ll tell you everything over dinner,” said Marta. Adam waved and walked away. Then Marta put her hand in her pocket and found a small piece of paper with a phone number on it. “Are you going to call him?” asked Olga. Marta smiled. “I think I will.”';
+const S=[
+{n:'Teraz czy zwykle?',d:'Present Simple i Present Continuous',t:7,i:[
+l('Dwa czasy teraźniejsze',[['Present Simple: zwykle, zawsze, fakty','I drink coffee every day.','Piję kawę codziennie.'],['He, she, it: dodaj -s','She works in a bank.','Ona pracuje w banku.'],['Pytania i przeczenia: do / does','Does he work here? He doesn’t work here.','Czy on tu pracuje? On tu nie pracuje.']]),
+l('Co dzieje się teraz',[['Present Continuous: am / is / are + -ing','I’m drinking coffee now.','Piję teraz kawę.'],['Także sytuacja tymczasowa','This week I’m working from home.','W tym tygodniu pracuję z domu.'],['Bez -ing: know, understand, love, want, need','I understand you.','Rozumiem cię. Nie: I’m understanding.']]),
+c('I usually ___ coffee in the morning.','Zwykle piję rano kawę.','drink','am drinking','drinks','„Usually” oznacza zwyczaj, więc Present Simple.'),
+c('Be quiet! The baby ___.','Cicho! Dziecko śpi.','is sleeping','sleeps','sleep','To dzieje się w tej chwili, więc is + -ing.'),
+c('She ___ in a bank. It’s her permanent job.','Ona pracuje w banku. To jej stała praca.','works','is working','work','Stała sytuacja to Present Simple, a po „she” dodajemy -s.'),
+c('Look! It ___ again.','Patrz! Znowu pada śnieg.','is snowing','snows','snow','„Look!” pokazuje, że to dzieje się teraz.'),
+o('Czekam na następny pociąg.','I’m waiting for the next train','Czekam teraz, więc I’m waiting. Po „wait” używamy „for”.'),
+c('My brother ___ meat. He’s a vegetarian.','Mój brat nie je mięsa. Jest wegetarianinem.','doesn’t eat','isn’t eating','don’t eat','Stały fakt o nim: doesn’t + czasownik bez -s.'),
+c('What ___ right now?','Co teraz robisz?','are you doing','do you do','you are doing','„Right now” to Present Continuous. W pytaniu „are” stoi przed „you”.'),
+c('I ___ what you mean.','Rozumiem, o co ci chodzi.','understand','am understanding','understands','„Understand” to czasownik stanu, nie dodajemy -ing.'),
+c('How often ___ to the gym?','Jak często chodzisz na siłownię?','do you go','are you going','does you go','„How often” pyta o zwyczaj, więc Present Simple.'),
+o('On nie pracuje w piątki.','he doesn’t work on Fridays','Zwyczaj: doesn’t + work. Przed dniami tygodnia „on”.',['on Fridays he doesn’t work']),
+c('This week I ___ from home, because the office is closed.','W tym tygodniu pracuję z domu, bo biuro jest zamknięte.','am working','work','works','Sytuacja tymczasowa to Present Continuous.'),
+c('The train ___ at 8:15 every day.','Pociąg odjeżdża codziennie o 8:15.','leaves','is leaving','leave','Rozkład jazdy i „every day” to Present Simple.'),
+c('Why ___ at me? Is something wrong?','Czemu na mnie patrzysz? Coś nie tak?','are you looking','do you look','you are looking','Dzieje się teraz, a w pytaniu „are” stoi przed „you”.'),
+c('I ___ this song. Turn it up!','Uwielbiam tę piosenkę. Zrób głośniej!','love','am loving','loves','„Love” wyraża uczucie, więc zwykle bez -ing.'),
+o('Co teraz czytasz?','what are you reading at the moment','Szyk pytania: what + are + you + -ing.'),
+c('Water ___ at 100 degrees.','Woda wrze w 100 stopniach.','boils','is boiling','boil','Ogólny fakt to Present Simple.')]},
+{n:'Co się stało, gdy…',d:'Past Simple i Past Continuous',t:7,i:[
+l('Past Simple: skończone wydarzenie',[['Końcówka -ed lub druga forma','I watched a film. I went home.','Obejrzałem film. Poszedłem do domu.'],['Pytania i przeczenia: did + forma podstawowa','Did you see it? I didn’t see it.','Widziałeś to? Nie widziałem.'],['Słowa: yesterday, last week, two days ago','I lost my keys yesterday.','Zgubiłem wczoraj klucze.']]),
+l('Past Continuous: coś trwało w tle',[['was / were + -ing','I was sleeping at ten.','O dziesiątej spałem.'],['Długa czynność i nagłe wydarzenie','I was cooking when the phone rang.','Gotowałem, gdy zadzwonił telefon.']]),
+c('I ___ my keys yesterday.','Zgubiłem wczoraj klucze.','lost','was losing','losed','Lose jest nieregularne: lose, lost, lost.'),
+c('When I got home, my parents ___ TV. They turned it off to talk to me.','Gdy wróciłem, rodzice oglądali telewizję. Wyłączyli ją, żeby ze mną porozmawiać.','were watching','watched','was watching','Czynność trwała, gdy wszedłem. „Parents” to oni, więc were.'),
+c('He fell off his bike and ___ his arm.','Spadł z roweru i złamał rękę.','broke','was breaking','breaked','Jedno wydarzenie po drugim. Break, broke, broken.'),
+c('I was walking home when I ___ a strange noise.','Szedłem do domu, gdy usłyszałem dziwny hałas.','heard','was hearing','heared','Nagłe wydarzenie to Past Simple: hear, heard.'),
+o('Spałem, kiedy do mnie zadzwoniłeś.','I was sleeping when you called me','Sen trwał (was sleeping), telefon był nagły (called).',['when you called me I was sleeping']),
+c('We ___ to Italy last summer.','Zeszłego lata pojechaliśmy do Włoch.','went','go','have gone','„Last summer” to zakończony czas, więc Past Simple.'),
+c('What ___ at 9 o’clock last night?','Co robiłaś wczoraj o 21?','were you doing','was you doing','have you done','Czynność w trakcie o danej godzinie. Z „you” zawsze were.'),
+c('She ___ me an email yesterday.','Nie wysłała mi wczoraj maila.','didn’t send','didn’t sent','not sent','Po „didn’t” zawsze forma podstawowa: send.'),
+c('___ you see the news last night?','Widziałeś wczoraj wiadomości?','Did','Were','Have','Pytanie w Past Simple tworzymy z „did”.'),
+o('Ona nie poszła wczoraj do pracy.','she didn’t go to work yesterday','Didn’t + go, nie „went”.',['yesterday she didn’t go to work']),
+c('It ___ when we left the house, so we took umbrellas.','Padało, gdy wychodziliśmy, więc wzięliśmy parasole.','was raining','has rained','were raining','Deszcz trwał w tle. „It” łączy się z was.'),
+c('I ___ up, had breakfast and went to work.','Wstałem, zjadłem śniadanie i poszedłem do pracy.','got','was getting','get','Kolejne wydarzenia opisujemy w Past Simple.'),
+c('Sorry, I ___. What did you say?','Przepraszam, nie słuchałem. Co mówiłeś?','wasn’t listening','didn’t listening','not listened','Wasn’t + -ing. Po „didn’t” nie może stać forma -ing.'),
+c('Where ___ your phone?','Gdzie kupiłeś telefon?','did you buy','did you bought','were you buy','Did + you + forma podstawowa.'),
+o('Co robiłeś w zeszły weekend?','what did you do last weekend','Pierwsze „did” tworzy pytanie, „do” to czasownik „robić”.'),
+c('I cut my finger while I ___ vegetables.','Skaleczyłem się w palec, gdy kroiłem warzywa.','was chopping','chop','were chopping','Po „while” opisujemy czynność w toku: was + -ing.')]},
+{n:'Kiedyś czy do teraz?',d:'Present Perfect i Past Simple',t:8,i:[
+l('Present Perfect łączy przeszłość z teraz',[['have / has + trzecia forma','I’ve lost my keys.','Zgubiłem klucze i nadal ich nie mam.'],['Doświadczenia, bez podania kiedy','Have you ever been to Spain?','Czy byłeś kiedyś w Hiszpanii?'],['Trwa do teraz','I’ve lived here for ten years.','Mieszkam tu od dziesięciu lat.']]),
+l('Jak nie pomylić z Past Simple',[['Wiadomo kiedy? Past Simple','I was in Spain in 2019.','Byłem w Hiszpanii w 2019 roku.'],['since + początek, for + jak długo','since 2018, for six years','od 2018 roku, od sześciu lat'],['just, already, never, yet','I’ve just eaten. I haven’t eaten yet.','Właśnie zjadłem. Jeszcze nie jadłem.']]),
+c('___ you ever been to London?','Byłeś kiedyś w Londynie?','Have','Did','Were','Pytanie o doświadczenie: Have you ever + trzecia forma.'),
+c('She ___ in London in 2020.','Była w Londynie w 2020 roku.','was','has been','have been','Podano rok, więc Past Simple.'),
+c('I ___ this film three times so far.','Do tej pory widziałem ten film trzy razy.','have seen','see','has seen','„So far” znaczy „do tej pory”, więc Present Perfect.'),
+c('We have lived here ___ 2018.','Mieszkamy tu od 2018 roku.','since','for','ago','Since + moment, w którym coś się zaczęło.'),
+c('I’ve known her ___ ten years.','Znam ją od dziesięciu lat.','for','since','ago','For + długość czasu.'),
+o('Nigdy nie byłem w Hiszpanii.','I have never been to Spain','„Never” stoi między have i trzecią formą. Mówimy „been to”.'),
+c('I ___ Tom two days ago.','Spotkałem Toma dwa dni temu.','met','have met','have meet','„Ago” zawsze łączy się z Past Simple.'),
+c('He has ___ left. You can still catch him.','Właśnie wyszedł. Możesz go jeszcze dogonić.','just','yet','ever','Just znaczy „właśnie, przed chwilą”.'),
+c('Have you done the shopping ___?','Zrobiłeś już zakupy?','yet','just','ever','W pytaniu „yet” na końcu znaczy „już”.'),
+c('I ___ my homework yet.','Jeszcze nie skończyłem pracy domowej.','haven’t finished','don’t finish','hasn’t finished','Z „yet” w przeczeniu: haven’t + trzecia forma.'),
+o('Skończyłeś już swój lunch?','have you finished your lunch yet','Have na początku pytania, yet na końcu.'),
+c('I can’t get in. I ___ my keys!','Nie mogę wejść. Zgubiłem klucze!','have lost','lose','was losing','Skutek widać teraz, więc Present Perfect.'),
+c('When ___ this car?','Kiedy kupiłeś ten samochód?','did you buy','have you bought','have you buy','Pytanie „when” dotyczy konkretnego momentu: Past Simple.'),
+c('I’ve ___ eaten sushi. I want to try it.','Nigdy nie jadłem sushi. Chcę spróbować.','never','ever','yet','Never znaczy „nigdy”. Ever pojawia się głównie w pytaniach.'),
+o('Ona pracuje tu od pięciu lat.','she has worked here for five years','Zaczęła kiedyś i nadal pracuje, więc has worked.',['for five years she has worked here']),
+c('How long ___ here?','Od jak dawna tu pracujesz?','have you worked','do you work','are you working','„How long” o czymś, co trwa do teraz, to Present Perfect.'),
+c('We ___ to the cinema last night.','Wczoraj wieczorem poszliśmy do kina.','went','have gone','have been','„Last night” to zakończony czas: Past Simple.')]},
+{n:'W drodze',d:'10 phrasal verbs na podróż',t:7,i:[
+pv('Wyjazd',PV1),mp(PV1),pv('Po drodze',PV2),mp(PV2),
+c('We ___ early to avoid the traffic.','Wyruszyliśmy wcześnie, żeby uniknąć korków.','set off','set up','ran out','Set off = wyruszyć. Set up = założyć, ustawić.'),
+c('We need to ___ the train here. This is our stop.','Musimy tu wysiąść. To nasz przystanek.','get off','get up','take off','Get off = wysiąść. Get up = wstać z łóżka.'),
+c('Hurry up and ___ the train! It’s leaving.','Szybko, wsiadaj do pociągu! Odjeżdża.','get on','get off','get up','Get on = wsiąść do pociągu lub autobusu.'),
+c('Can you ___ at the airport? My plane lands at six.','Możesz mnie odebrać z lotniska? Ląduję o szóstej.','pick me up','pick up me','drop me off','Me, him, it stoją w środku: pick me up.'),
+c('The taxi driver ___ in front of the hotel and drove away.','Taksówkarz wysadził nas przed hotelem i odjechał.','dropped us off','dropped off us','picked us up','„Us” stoi w środku: dropped us off.'),
+o('Odbiorę cię o siódmej.','I will pick you up at seven','„You” wchodzi między pick i up.',['at seven I will pick you up']),
+c('You can ___ at the hotel after 2 p.m.','W hotelu można się zameldować po 14.','check in','check up','pick in','Check in = zameldować się.'),
+c('I’m really looking forward to ___ you.','Nie mogę się doczekać spotkania z tobą.','seeing','see','saw','Po „look forward to” czasownik ma końcówkę -ing.'),
+c('We’ve ___ petrol. We can’t go any further.','Skończyła nam się benzyna. Dalej nie pojedziemy.','run out of','run into','looked for','Run out of = zużyć coś do końca.'),
+o('Skończyło nam się mleko.','we have run out of milk','Run, ran, run: trzecia forma to znów „run”.'),
+c('Our car ___ on the motorway, so we called for help.','Auto zepsuło się na autostradzie, więc wezwaliśmy pomoc.','broke down','broke up','got on','Break down = zepsuć się. Break up = rozstać się.'),
+c('Please ___! You’re driving too fast.','Zwolnij! Jedziesz za szybko.','slow down','break down','get off','Slow down = zwolnić.'),
+c('I’m looking forward ___ the weekend.','Nie mogę się doczekać weekendu.','to','for','at','Całość to look forward to.'),
+o('O której jutro wyruszamy?','what time do we set off tomorrow','What time + do + we + czasownik.')]},
+{n:'Plany i obietnice',d:'will, going to, Present Continuous',t:7,i:[
+l('Trzy sposoby na przyszłość',[['will: decyzja w tej chwili, obietnica, opinia','I’ll help you!','Pomogę ci!'],['going to: plan lub widoczna oznaka','I’m going to learn Spanish.','Zamierzam uczyć się hiszpańskiego.'],['am / is / are + -ing: umówione','I’m meeting Ola at six.','O szóstej spotykam się z Olą.']]),
+l('Pułapka: when i if',[['Po when i if nie używamy will','I’ll call you when I get home.','Zadzwonię, gdy wrócę do domu.'],['Drugą część mówimy z will','If it rains, we’ll stay at home.','Jeśli będzie padać, zostaniemy w domu.']]),
+c('The phone’s ringing. I ___ it!','Telefon dzwoni. Odbiorę!','’ll get','’m going to get','get','Decyzja podjęta w tej chwili to will.'),
+c('Look at those black clouds! It ___.','Spójrz na te czarne chmury! Będzie padać.','is going to rain','will rain','rains','Widzimy oznaki, więc going to.'),
+c('We’ve already bought the tickets. We ___ to Rome in May.','Kupiliśmy już bilety. W maju lecimy do Rzymu.','are flying','will flying','flies','Ustalony plan: are + -ing.'),
+c('I think Poland ___ the match.','Myślę, że Polska wygra mecz.','will win','is winning','won','Opinia po „I think” to will.'),
+o('Spotykamy się jutro o szóstej.','we are meeting at six tomorrow','Umówione spotkanie: are meeting.',['tomorrow we are meeting at six','we are meeting tomorrow at six']),
+c('What ___ you doing tonight?','Co robisz dziś wieczorem?','are','do','will','Pytanie o plany: are you doing.'),
+c('I promise I ___ anyone.','Obiecuję, że nikomu nie powiem.','won’t tell','don’t tell','am not telling','Obietnica to will, a przeczenie to won’t.'),
+c('This bag is so heavy! Wait, I ___ you.','Ta torba jest taka ciężka! Czekaj, pomogę ci.','’ll help','’m helping','help','Spontaniczna propozycja to will.'),
+c('She ___ medicine. She decided last year.','Ona zamierza studiować medycynę. Zdecydowała rok temu.','is going to study','will studies','going to study','Wcześniejszy plan: is going to. Nie gub „is”.'),
+c('I’ll call you when I ___ home.','Zadzwonię, gdy wrócę do domu.','get','will get','got','Po „when” o przyszłości używamy Present Simple.'),
+o('Zadzwonię do ciebie, kiedy przyjadę.','I will call you when I arrive','Will tylko w jednej części. Po „when”: I arrive.',['when I arrive I will call you']),
+c('If it rains, we ___ at home.','Jeśli będzie padać, zostaniemy w domu.','will stay','stayed','are stay','If + Present Simple, druga część z will.'),
+c('I ___ the dentist at 10 tomorrow. I have an appointment.','Jutro o 10 idę do dentysty. Mam wizytę.','am seeing','will seeing','am see','Umówiona wizyta: am + -ing.'),
+c('We’re going ___ a new flat next year.','W przyszłym roku zamierzamy kupić nowe mieszkanie.','to buy','buy','bought','Going to + forma podstawowa.'),
+c('They ___ married in June. The invitations are ready.','W czerwcu biorą ślub. Zaproszenia są gotowe.','are getting','will getting','gets','Wszystko ustalone: are getting.'),
+o('Zamierzam uczyć się angielskiego codziennie.','I am going to learn English every day','Am going to + learn.',['every day I am going to learn English'])]},
+{n:'Na co dzień',d:'10 phrasal verbs do domu i pracy',t:7,i:[
+pv('Codzienne sprawy',PV3),mp(PV3),pv('Praca i ludzie',PV4),mp(PV4),
+c('I ___ smoking two years ago. I feel great now.','Rzuciłem palenie dwa lata temu. Czuję się świetnie.','gave up','gave in','put on','Give up + -ing = rzucić, przestać coś robić.'),
+c('Please ___ this form in capital letters.','Proszę wypełnić formularz wielkimi literami.','fill in','find out','fill on','Fill in = wypełnić formularz.'),
+c('Is the TV still on? Please ___.','Telewizor nadal gra? Wyłącz go, proszę.','turn it off','turn off it','turn it on','„It” zawsze w środku: turn it off.'),
+c('I’m ___ my glasses. Have you seen them?','Szukam okularów. Widziałeś je?','looking for','looking after','looking at','Look for = szukać.'),
+c('Who ___ your cat when you’re on holiday?','Kto zajmuje się twoim kotem, gdy jesteś na urlopie?','looks after','looks for','looks up','Look after = opiekować się.'),
+o('Szukam moich kluczy.','I am looking for my keys','Looking for = szukać. „For” jest konieczne.'),
+c('We had to ___ the meeting until Monday.','Musieliśmy przełożyć spotkanie na poniedziałek.','put off','put on','get off','Put off = odłożyć. Put on = założyć ubranie.'),
+c('I’ve just ___ that she’s moving to Berlin.','Właśnie się dowiedziałem, że ona przeprowadza się do Berlina.','found out','given up','filled in','Find out = dowiedzieć się.'),
+c('Ania ___ a brilliant idea for the party.','Ania wymyśliła świetny pomysł na imprezę.','came up with','got along with','looked after','Come up with = wymyślić.'),
+o('Nie odkładaj tego do jutra.','don’t put it off until tomorrow','„It” wchodzi między put i off.'),
+c('Don’t stop. ___ with your work.','Nie przerywaj. Kontynuuj pracę.','Carry on','Give up','Put off','Carry on = kontynuować.'),
+c('I ___ my sister. We never argue.','Dobrze dogaduję się z siostrą. Nigdy się nie kłócimy.','get along with','look for','come up with','Get along with = dogadywać się.'),
+c('Never ___! You’re doing really well.','Nigdy się nie poddawaj! Świetnie ci idzie.','give up','carry on','fill in','Give up = poddać się.'),
+o('Jak się o tym dowiedziałeś?','how did you find out about it','Po „did” forma podstawowa: find, nie found.')]},
+{n:'Czytanka w pociągu',d:'Historia w czterech częściach',t:9,i:[
+r(T1),
+c('Why did Marta get up so early?','Dlaczego Marta wstała tak wcześnie?','Her train left at 6:20.','She couldn’t sleep.','She had to go to work.','W tekście: „because her train left at 6:20”.',T1),
+c('Where does Olga live now?','Gdzie teraz mieszka Olga?','On the coast','Next door to Marta','In the mountains','„Moved to the coast” = przeprowadziła się nad morze.',T1),
+c('“They have known each other since school.” What does it mean?','Co oznacza to zdanie?','They met at school and are still friends.','They met two years ago.','They don’t know each other now.','Present Perfect + since: zaczęło się w szkole i trwa.',T1),
+r(T2),
+c('What was the man doing?','Co robił mężczyzna?','He was reading.','He was sleeping.','He was drinking coffee.','„Was reading a newspaper”: czynność w toku.',T2),
+c('Why did the train stop?','Dlaczego pociąg stanął?','There was a problem with the engine.','It arrived in Gdańsk.','There was a tree on the track.','„The engine has broken down” = silnik się zepsuł.',T2),
+c('“The battery was almost dead” means that the phone ___.','Bateria była prawie rozładowana.','was nearly out of power','was fully charged','was lost','Almost = nearly = prawie.',T2),
+r(T3),
+c('What did Adam give Marta?','Co Adam dał Marcie?','Some tea','His newspaper','A sandwich','Flask to termos. Adam poczęstował ją herbatą.',T3),
+c('Why was Adam going to Gdańsk?','Po co Adam jechał do Gdańska?','To take care of some dogs','To start a new job','To buy a dog','Look after = take care of = opiekować się.',T3),
+c('Marta didn’t notice that the train started because she ___.','Marta nie zauważyła, że pociąg ruszył, bo…','was enjoying the conversation','was sleeping','was calling Olga','Rozmawiali przez dwie godziny i nie zauważyła ruszenia.',T3),
+r(T4),
+c('What was Olga doing when the train arrived?','Co robiła Olga, gdy pociąg przyjechał?','She was waiting.','She was having dinner.','She was calling Adam.','Was waiting (trwało) + arrived (nagłe wydarzenie).',T4),
+c('“I’ll tell you everything over dinner.” When will Marta tell the story?','Kiedy Marta opowie historię?','While they are eating','Before the train arrives','Next week','Over dinner = przy kolacji.',T4),
+c('Will Marta call Adam?','Czy Marta zadzwoni do Adama?','Probably yes','Definitely not','She has already called him.','„I think I will” = chyba tak.',T4),
+m([['coast','wybrzeże'],['engine','silnik'],['flask','termos'],['suddenly','nagle'],['to notice','zauważyć'],['to wave','pomachać']]),
+o('Olga czekała, kiedy pociąg przyjechał.','Olga was waiting when the train arrived','Was waiting = trwało, arrived = wydarzyło się.',['when the train arrived Olga was waiting'])]},
+{n:'Stacja końcowa',d:'Test ze wszystkiego',t:8,i:[
+c('Listen! Someone ___ the piano.','Słuchaj! Ktoś gra na pianinie.','is playing','plays','play','„Listen!” = dzieje się teraz.'),
+c('My parents ___ in Poznań. They love it there.','Moi rodzice mieszkają w Poznaniu. Uwielbiają to miasto.','live','lives','living','Stała sytuacja, „they”, więc bez -s.'),
+c('I ___ TV when the lights went out.','Oglądałem telewizję, gdy zgasło światło.','was watching','have watched','am watching','Czynność w toku przerwana wydarzeniem.'),
+c('She ___ her job last month.','W zeszłym miesiącu odeszła z pracy.','left','has left','leaved','„Last month” to Past Simple. Leave, left, left.'),
+c('I ___ him since we were children.','Znam go, odkąd byliśmy dziećmi.','have known','know','knew','Since + trwa do teraz: Present Perfect.'),
+o('Znam go od wielu lat.','I have known him for many years','For + długość czasu.',['for many years I have known him']),
+c('Have you ___ tried Indian food?','Próbowałeś kiedyś indyjskiego jedzenia?','ever','yet','ago','Have you ever + trzecia forma.'),
+c('It’s cold in here. I ___ the window.','Zimno tu. Zamknę okno.','’ll close','’m closing','closed','Decyzja w tej chwili: will.'),
+c('We’ll start when everyone ___.','Zaczniemy, gdy wszyscy przyjdą.','is here','will be here','was here','Po „when” o przyszłości nie ma will.'),
+m([['set off','wyruszyć'],['put off','odłożyć na później'],['get off','wysiąść'],['turn off','wyłączyć'],['drop off','wysadzić kogoś'],['give up','poddać się']]),
+c('The washing machine has ___ again. We need a new one.','Pralka znowu się zepsuła. Potrzebujemy nowej.','broken down','slowed down','given up','Break down = zepsuć się.'),
+c('Where’s the dog? Let’s ___ him in the park.','Gdzie jest pies? Poszukajmy go w parku.','look for','look after','look forward to','Look for = szukać.'),
+c('This is an important job, so don’t put ___.','To ważne zadanie, więc nie odkładaj go.','it off','off it','it on','„It” w środku: put it off.'),
+o('Nie mogę się doczekać spotkania z tobą.','I am looking forward to seeing you','Look forward to + -ing.'),
+c('She ___ go to the party yesterday. She was ill.','Nie poszła wczoraj na imprezę. Była chora.','didn’t','wasn’t','hasn’t','Didn’t + forma podstawowa.'),
+c('How did you ___ about the job?','Jak dowiedziałeś się o tej pracy?','find out','found out','fill in','Po „did” forma podstawowa.'),
+c('We’ve run ___ bread. Can you buy some?','Skończył nam się chleb. Możesz kupić?','out of','out','away','Run out of + rzecz.'),
+o('Wysiadłeś na złej stacji?','did you get off at the wrong station','Did + get. Wysiąść = get off.'),
+c('He ___ breakfast yet. Let’s wait for him.','On jeszcze nie jadł śniadania. Poczekajmy na niego.','hasn’t had','doesn’t have','haven’t had','Yet + „he” = hasn’t + trzecia forma.'),
+c('What ___ you going to do this evening?','Co zamierzasz robić dziś wieczorem?','are','do','will','Are you going to = czy zamierzasz.'),
+c('While Tom was cooking, I ___ the table.','Gdy Tom gotował, nakryłem do stołu.','set','have set','setting','Zakończona czynność w przeszłości. Set, set, set.')]}
+];
+const app=document.getElementById('app'),KEY='godzina-ang-1',
+esc=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
+cap=s=>s[0].toUpperCase()+s.slice(1),
+ex=s=>S[s].i.filter(x=>'com'.includes(x.k)).length,
+shuf=(a,seed)=>{let h=7;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;a=a.slice();for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=(h>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// st: v widok, s część, q kolejka [część, zadanie, powtórka?], i pozycja, ok, bad; done: wyniki części; miss: błędy do powtórki; u: bieżące zadanie
+let st={v:'home',done:{},miss:[],run:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const cur=()=>st.q[st.i],item=()=>{const[a,b]=cur();return S[a].i[b]};
+function open(s){
+ if(st.v!=='les'&&st.q&&st.s!=null)st.run[st.s]={q:st.q,i:st.i,ok:st.ok,bad:st.bad,u:st.u};
+ const p=s>=0&&st.run[s];
+ Object.assign(st,p||{q:s<0?st.miss.map(x=>[...x,1]):S[s].i.map((_,i)=>[s,i,0]),i:0,ok:0,bad:0,u:{}},{s,v:'les'});
+ delete st.run[s];draw(1)}
+function home(){if(st.s!=null&&st.s>=0&&st.v==='les')st.run[st.s]={q:st.q,i:st.i,ok:st.ok,bad:st.bad,u:st.u};st.s=null;st.q=null;st.v='home';draw(1)}
+function result(good){
+ const e=cur(),key=e[0]+','+e[1],inMiss=st.miss.findIndex(x=>x.join()===key);
+ if(!e[2])good?st.ok++:st.bad++;
+ if(good){if(st.s<0&&inMiss>=0)st.miss.splice(inMiss,1)}
+ else{if(inMiss<0)st.miss.push([e[0],e[1]]);if(!e[2])st.q.push([e[0],e[1],1])}
+ st.u.r=good?1:2}
+function next(){
+ st.i++;st.u={};
+ if(st.i>=st.q.length){if(st.s>=0){st.done[st.s]=[st.ok,st.ok+st.bad];delete st.run[st.s]}st.v='end'}
+ draw(1)}
+const nextS=()=>S.findIndex((_,i)=>!st.done[i]);
+const train='<svg viewBox="0 0 92 32" aria-hidden="true"><path d="M2 4h64c13 0 22 9 24 18v4H2z" fill="#c1121f"/><path d="M2 19h87l1 3v4H2z" fill="#7e0a15"/><path d="M8 9h9v8H8zM22 9h9v8h-9zM36 9h9v8h-9zM50 9h9v8h-9zM65 9h4c7 0 12 4 15 8H65z" fill="#fff"/><path d="M2 4h64v2H2z" fill="#e8606a"/><g fill="#15130c"><circle cx="13" cy="28" r="4"/><circle cx="25" cy="28" r="4"/><circle cx="64" cy="28" r="4"/><circle cx="76" cy="28" r="4"/></g></svg>';
+function vHome(){
+ const n=nextS(),d=Object.keys(st.done).length;let min=0;
+ return `<div class="top"><div class="w"><h1>Godzina angielskiego</h1><p>${d?`Ukończone części: ${d} z 8.`:'Czasy i phrasal verbs, poziom około B1. Wszystko robisz dotykiem, bez mówienia i bez pisania.'}</p><div class="track"><i></i><span></span>${train.replace('<svg','<svg style="left:calc((100% - 92px)*'+d/8+')"')}</div></div></div>
+ <div class="w"><div>${S.map((s,i)=>{const t=min;min+=s.t;const z=st.done[i],p=st.run[i];return `<button class="row ${z?'done':i===n?'now':''}" data-a="open" data-v="${i}"><b>${t}′</b><span><strong>${s.n}</strong><small>${s.d}</small></span><em>${z?z[0]+' / '+z[1]:p?'w trakcie':i===n?'start':s.t+' min'}</em></button>`}).join('')}</div>
+ <div class="stack">${n>=0?`<button class="btn" data-a="open" data-v="${n}">${st.run[n]||d?'Jedź dalej':'Zacznij lekcję'}</button>`:''}
+ ${st.miss.length?`<button class="btn ${n>=0?'alt':''}" data-a="open" data-v="-1">Powtórz błędy (${st.miss.length})</button>`:''}
+ <button class="btn alt" data-a="sheet">Ściąga: czasy i słówka</button>
+ <p class="dim">Po otwarciu lekcja działa bez internetu. Nie zamykaj tej strony, gdy nie masz zasięgu. Jeśli nie zdążysz, zacznij następnym razem od miejsca, w którym skończysz.</p></div></div>`}
+const rules=x=>`<h2>${esc(x.h)}</h2>${x.r.map(y=>`<div class="rule"><b>${esc(y[0])}</b><q lang="en">${esc(y[1])}</q><small>${esc(y[2])}</small></div>`).join('')}`;
+function vSheet(){return `<div class="bar"><div class="w"><button data-a="home">Wróć</button></div></div><main class="w">${S.map(s=>s.i.filter(x=>x.k==='l').map(x=>rules(x)+'<br>').join('')).join('')}</main>`}
+function vEnd(){
+ const all=nextS()<0,s=st.s,t=st.ok+st.bad;let h,p;
+ if(s<0){h='Powtórka gotowa';p=st.miss.length?`Zostało błędów do powtórki: ${st.miss.length}.`:'Wszystkie błędy poprawione.'}
+ else{h=S[s].n;p=st.ok/t>=.85?'Bardzo dobrze. Ten temat masz opanowany.':st.ok/t>=.6?'Dobrze. Trudniejsze zdania wrócą w powtórce błędów.':'To był trudny odcinek. Zajrzyj do ściągi, a potem powtórz błędy.'}
+ const n=nextS();let tot='';
+ if(all&&s>=0){const a=Object.values(st.done).reduce((q,x)=>[q[0]+x[0],q[1]+x[1]],[0,0]);tot=`<p><strong>Cała lekcja ukończona: ${a[0]} z ${a[1]} dobrze za pierwszym razem.</strong></p>`}
+ return `<div class="top" style="padding-bottom:26px"><div class="w"><h2 style="margin:0">${h}</h2>${s>=0?`<div class="big">${st.ok} / ${t}</div><p>dobrze za pierwszym razem</p>`:''}</div></div><div class="w stack"><p>${p}</p>${tot}
+ ${n>=0?`<button class="btn" data-a="open" data-v="${n}">Dalej: ${S[n].n}</button>`:''}${st.miss.length?`<button class="btn ${n>=0?'alt':''}" data-a="open" data-v="-1">Powtórz błędy (${st.miss.length})</button>`:''}<button class="btn alt" data-a="home">Rozkład lekcji</button></div>`}
+function vLes(){
+ const x=item(),u=st.u,rep=cur()[2];let b='',f='',cl='';
+ const go='<button class="btn" data-a="next">Dalej</button>',ask=t=>`<p class="ask">${rep?'Powtórka. ':''}${t}</p>`;
+ if(x.k==='l'){b=rules(x);f=go}
+ if(x.k==='r'){b=`<h2>Przeczytaj spokojnie</h2><p class="txt" lang="en">${esc(x.t)}</p><p class="dim">Tekst będzie widoczny także przy pytaniach.</p>`;f=go}
+ if(x.k==='c'){
+  const gap=x.q.includes('___');
+  b=(x.ctx?`<p class="txt" lang="en">${esc(x.ctx)}</p>`:'')+ask(gap?'Wybierz, co pasuje':'Wybierz odpowiedź')+`<p class="q" lang="en">${esc(x.q).replace('___',`<span class="gap">${u.r?esc(x.a):'&nbsp;'}</span>`)}</p><div class="opts" lang="en">${shuf([0,1,2],x.q).map(i=>`<button class="o ${u.r?i===0?'ok':i===u.p?'no':'off':''}" ${u.r?'disabled':''} data-a="pick" data-v="${i}">${esc(x.o[i])}</button>`).join('')}</div>`;
+  if(u.r)f=`<div class="fb"><b>${u.r===1?'Dobrze':'Poprawnie: '+esc(x.a)}</b>${esc(x.why)}<i>${esc(x.pl)}</i></div>`+go}
+ if(x.k==='o'){
+  const w=x.s.split(' '),p=u.p||[];
+  b=ask('Ułóż zdanie po angielsku, dotykając słów')+`<p class="q">${esc(x.pl)}</p><div class="slot" lang="en">${p.map((i,j)=>`<button class="t" ${u.r?'disabled':''} data-a="un" data-v="${j}">${esc(j?w[i]:cap(w[i]))}</button>`).join('')}</div>${u.r?'':`<div class="toks" lang="en">${shuf(w.map((_,i)=>i),x.s).map(i=>`<button class="t ${p.includes(i)?'used':''}" data-a="tok" data-v="${i}">${esc(w[i])}</button>`).join('')}</div>`}`;
+  f=u.r?`<div class="fb"><b>${u.r===1?'Dobrze':'Poprawnie: '+esc(cap(x.s))}</b>${esc(x.why)}</div>`+go:`<button class="btn" data-a="check" ${p.length<w.length?'disabled':''}>Sprawdź</button>`}
+ if(x.k==='m'){
+  const g=u.g||[],L=shuf(x.p.map((_,i)=>i),x.p[0][0]),R=shuf(x.p.map((_,i)=>i),x.p[1][1]+'z');
+  const bt=(d,i)=>`<button class="o ${g.includes(i)?'ok off':u.s&&u.s[0]===d&&u.s[1]===i?'sel':u.x&&u.x[d]===i?'no':''}" ${g.includes(i)?'disabled':''} data-a="pair" data-v="${d},${i}" lang="${d?'pl':'en'}">${esc(x.p[i][d])}</button>`;
+  b=ask('Połącz w pary: dotknij słowa, potem znaczenia')+`<div class="pairs">${L.map((v,j)=>bt(0,v)+bt(1,R[j])).join('')}</div>`;
+  if(u.r)f=`<div class="fb"><b>${u.r===1?'Wszystko dobrze':'Gotowe, ale były pomyłki'}</b>${u.r===1||rep?'':'Ta runda wróci na końcu części.'}</div>`+go}
+ if(u.r)cl=u.r===1?'ok':'no';
+ return `<div id="les"><div class="bar"><div class="w"><button data-a="home">Wyjdź</button><div class="pg"><i style="width:${st.i/st.q.length*100}%"></i></div><span>${st.i+1} / ${st.q.length}</span></div></div><main class="w">${b}</main>${f?`<div class="foot ${cl}"><div class="w" aria-live="polite">${f}</div></div>`:''}</div>`}
+function draw(top){
+ app.innerHTML={home:vHome,les:vLes,end:vEnd,sheet:vSheet}[st.v]();
+ if(top){scrollTo(0,0);const x=st.v==='les'&&item();if(x&&x.ctx)scrollTo(0,Math.max(0,document.querySelector('.ask').getBoundingClientRect().top-innerHeight*.38))}
+ save()}
+const act={
+ open:v=>open(+v),home,next,sheet(){st.v='sheet';draw(1)},
+ pick(v){st.u.p=+v;result(+v===0);draw()},
+ tok(v){const p=st.u.p=st.u.p||[];if(!p.includes(+v))p.push(+v);draw()},
+ un(v){st.u.p.splice(+v,1);draw()},
+ check(){const x=item(),w=x.s.split(' '),a=st.u.p.map(i=>w[i]).join(' ').toLowerCase();result([x.s,...x.alt].some(s=>s.toLowerCase()===a));draw()},
+ pair(v){const[d,i]=v.split(',').map(Number),u=st.u,s=u.s;u.x=null;
+  if(!s||s[0]===d)u.s=[d,i];
+  else{u.s=null;if(s[1]===i){(u.g=u.g||[]).push(i);if(u.g.length===item().p.length)result(!u.e)}else{u.e=1;u.x=d?[s[1],i]:[i,s[1]]}}
+  draw()}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset.v)});
+const start=d=>{
+ let x=d&&d.v?d:null;
+ if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(x&&x.done&&x.miss&&x.run)st=x;
+ try{draw(1)}catch(e){st={v:'home',done:{},miss:[],run:{}};draw(1)}};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>st);
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
+window.__t={S,get st(){return st}};
+}
+</script></body></html>
